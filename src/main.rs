@@ -1,5 +1,5 @@
 //#![windows_subsystem = "windows"]
-use macroquad::{miniquad::Backend, prelude::*};
+use macroquad::{prelude::*};
 
 use rayon::prelude::*;
 
@@ -208,7 +208,7 @@ impl Parabel{
             let _c = a.1 - a_param * a.0.powi(2) - _b* a.0;
             let func = Box::new(move |x: f32 | a_param * x.powi(2) + _b * x + _c);
         Self {
-            func :  func,
+            func,
             start : a,
             end : b,
             a : a_param,
@@ -251,12 +251,11 @@ fn arclen_x(x:f32,param_b: f32, param_a : f32,target: f32, n: u32) -> f32 {
 }
 
 fn draw_vec(vec :&[(f32,f32)]) {
-    if vec.len() == 0 {return ;}
+    if vec.is_empty() {return;}
     let mut p : (f32,f32) = vec[0];
-    for i in  1..vec.len() {
-        let q = vec[i];
+    for q in  vec.iter().skip(1) {
         draw_line(p.0, p.1 , q.0 , q.1,2.,Color::from_hex(0x8888CC));
-        p = q;
+        p = *q;
     }
 
 }
@@ -304,7 +303,7 @@ fn fiter(a: f32, b : f32 , n : usize) -> Vec<f32>  {
     v
 }
 fn middle_fns(n1:&Number,n2:&Number,t:f32,nsample:usize) -> [Vec<(f32,f32)>;4] {
-    n1.functions().iter().zip(n2.functions()).map(|(f1,f2)| middle_fn(&f1,&f2,t,nsample)).collect::<Vec<_>>().try_into().unwrap()
+    n1.functions().iter().zip(n2.functions()).map(|(f1,f2)| middle_fn(f1,&f2,t,nsample)).collect::<Vec<_>>().try_into().unwrap()
 }
 fn middle_fn(f1: &Parabel,f2: &Parabel,t:f32,nsample: usize )-> Vec<(f32,f32)>{
     let f1_len = f1.len();
@@ -322,8 +321,7 @@ fn middle_fn(f1: &Parabel,f2: &Parabel,t:f32,nsample: usize )-> Vec<(f32,f32)>{
         let f2_point = (x2,f2.apply(x2));
 
         let mvector = (f2_point.0 - f1_point.0,f2_point.1 - f1_point.1 );
-        let m_point = (f1_point.0 + mvector.0 * t  , f1_point.1 + mvector.1 * t) ;
-        m_point
+        (f1_point.0 + mvector.0 * t  , f1_point.1 + mvector.1 * t)
         }).collect()
 }
 
